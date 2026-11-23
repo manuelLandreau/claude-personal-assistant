@@ -6,7 +6,7 @@ Pas de code à écrire : c'est Claude Code, un dossier de fichiers bien choisis,
 
 ## Pourquoi pas OpenClaw ou Hermes directement
 
-Un forfait Claude ne donne pas de clé API. L'API est facturée à part, et l'authentification du forfait est réservée à Claude Code et aux applis Claude. Hermes peut s'y brancher, mais via « extra usage », facturé en plus. Claude Code, lui, est couvert par le forfait et fournit déjà la boucle agentique, les outils, le canal téléphone (Remote Control) et l'horloge (`/loop`).
+Un forfait Claude ne donne pas de clé API. L'API est facturée à part, et l'authentification du forfait est réservée à Claude Code et aux applis Claude. Hermes peut s'y brancher, mais via « extra usage », facturé en plus. Claude Code, lui, est couvert par le forfait et fournit déjà la boucle agentique, les outils, le canal téléphone (Remote Control) et l'horloge (les tâches programmées).
 
 | Capacité | Avec ce montage | Dispo | Étape |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Un forfait Claude ne donne pas de clé API. L'API est facturée à part, et l'au
 | Chercher et lire le web | WebSearch, WebFetch | oui | 5 |
 | Rappels ponctuels | « rappelle-moi à 15 h de… » | oui | 5 |
 | Mémoire durable | `memoire.md`, `taches.md` | oui | 2 |
-| Proactivité (heartbeat) | `/loop` + `.claude/loop.md` | oui, 7 jours max par boucle | 6 |
+| Proactivité (heartbeat) | tâche programmée horaire + `.claude/loop.md`, renouvelée par l'assistant | oui | 6 |
 | Réagir entre deux réveils | le veilleur : plugin `veilleur/` qui surveille `boite/` | oui | 6 |
 | Skills écrites par l'agent | `.claude/skills/` | oui | 7 |
 | Sous-agents en parallèle | sous-agents de Claude Code | oui, natif | · |
@@ -25,7 +25,7 @@ Un forfait Claude ne donne pas de clé API. L'API est facturée à part, et l'au
 | WhatsApp, Telegram, Signal | Channels | Telegram oui, Signal à bricoler ; souvent bloqué en entreprise | bonus |
 | Tourner machine éteinte | routines cloud, mais sans tes fichiers | non, pas ce montage | · |
 
-La vraie différence avec Hermes ou OpenClaw : ta machine doit rester allumée, et les boucles expirent au bout de 7 jours.
+La vraie différence avec Hermes ou OpenClaw : ta machine doit rester allumée.
 
 ## Ce qu'il te faut
 
@@ -76,7 +76,7 @@ Un agent autonome, c'est une boucle (le modèle appelle un outil, lit le résult
       │                           │ terminal laissé ouvert               │
       │   Remote Control          │  ┌────────────────────────────────┐  │
       ├──────────────────────────►│  │ Session Claude Code            │  │
-      │   messages, validations,  │  │  heartbeat : /loop 1h          │  │
+      │   messages, validations,  │  │  heartbeat : toutes les heures │  │
       │   notifications push      │  │  shell · web · connecteurs     │  │
                                   │  │  memoire.md · taches · skills    │  │
  Telegram / Signal (bonus) ──────►│  └────────────────────────────────┘  │
@@ -84,7 +84,7 @@ Un agent autonome, c'est une boucle (le modèle appelle un outil, lit le résult
 ```
 
 - **Le cerveau, la session Claude Code** : la boucle agentique et ses outils, déjà écrits. Elle tourne dans un terminal que tu laisses ouvert : fermer la fenêtre arrête l'assistant.
-- **L'horloge, `/loop`** : relance un prompt à intervalle fixe. Elle ne tourne que si la session est ouverte, expire après 7 jours et peut partir jusqu'à 30 min en retard.
+- **L'horloge, une tâche programmée** (`CronCreate`, l'outil derrière `/loop`) : relance un prompt à heure fixe. Elle ne tourne que si la session est ouverte, expire après 7 jours et peut partir jusqu'à 30 min en retard. L'assistant la crée et la renouvelle lui-même.
 - **Le lien, ton téléphone** : Remote Control ou Channels.
 
 **Remote Control** est un deuxième écran : l'app Claude affiche la même session que ton terminal. Tu y écris, tu envoies des photos, tu vois chaque outil lancé, tu valides les permissions, et Claude peut t'envoyer une notification push. **Channels** est un tuyau d'entrée : un serveur MCP qui pousse des messages extérieurs (Telegram, Signal, un webhook) dans la session ; tu ne vois que ses réponses.
@@ -103,6 +103,7 @@ Claude Code ne garde rien d'une session à l'autre : tout ce que l'assistant doi
 | `memoire.md` | ce qu'il sait de toi ; il y écrit | avant toute tâche qui dépend du contexte | MEMORY.md |
 | `taches.md` | ce que tu lui as confié et qui n'est pas fini | à chaque réveil | · |
 | `.claude/loop.md` | ce qu'il vérifie à chaque réveil | à chaque réveil | HEARTBEAT.md |
+| `heartbeat.txt` | date du dernier renouvellement du heartbeat | à chaque réveil | · |
 | `boite/`, `veilleur/` | sa boîte d'entrée, et le plugin qui le réveille quand un fichier y arrive | dès qu'un fichier arrive | · |
 | `.claude/skills/veille/` | une méthode réutilisable, ici une veille techno | quand une demande s'y prête | skills |
 | `sources.md`, `veille/` | sujets suivis, un rapport par jour | par la skill veille | · |
@@ -230,10 +231,7 @@ claude --resume ((Get-Content session.txt -Tail 1) -split ' ')[-1] --remote-cont
 
 Pourquoi pas `claude --continue` : il reprend la dernière conversation **du dossier**. Si tu as ouvert une autre session Claude dans `~/agent-autonome` entre-temps (pour modifier un fichier, par exemple), c'est elle qu'il reprend. `session.txt` ne se trompe pas.
 
-Après une reprise, deux choses ne reviennent pas :
-
-- **Le heartbeat** : retape `/loop 1h`.
-- **Les tâches programmées en conversation** (« rappelle-moi demain à 9 h ») : elles vivaient dans la session. D'où la règle : ce qui doit survivre va dans `taches.md` ou `.claude/loop.md`.
+`--resume` restaure les tâches programmées qui n'ont pas expiré, heartbeat compris, mais ne rattrape pas les réveils manqués pendant la coupure. Un rappel ponctuel dont l'heure est passée (« rappelle-moi à 9 h ») est perdu. D'où la règle : ce qui doit survivre va dans `taches.md` ou `.claude/loop.md`. Dans une session neuve, rien n'est restauré : ton premier message lui fait recréer son heartbeat.
 
 `session.txt` est dans `.gitignore`.
 
@@ -278,23 +276,19 @@ Quatre missions de nature différente, depuis le téléphone. Tu vois la boucle 
 C'est ce qui sépare un assistant d'un chatbot. Toutes les heures, il relit `.claude/loop.md` et fait ce qui est dû : la veille le matin, te prévenir d'une échéance de `taches.md`, la revue du dimanche. Le reste du temps, il se tait.
 
 1. **Les droits de nuit** sont déjà dans `.claude/settings.json` : le strict nécessaire pour que le heartbeat ne bloque jamais (WebSearch, WebFetch, écrire dans `veille/`, `memoire.md`, `taches.md`). En mode manuel, tout le reste te demande la permission sur le téléphone. En mode auto, le classifieur tranche, sauf quand le garde-fou a verrouillé la session.
-2. **Démarre le heartbeat** dans la session :
+2. **Le heartbeat s'arme seul.** À ton premier message de chaque session, un simple « salut », l'assistant vérifie sa tâche programmée et la crée si elle manque (section « Proactivité » de `CLAUDE.md`). Tous les 3 jours, `.claude/loop.md` lui fait recréer la tâche avant qu'elle expire, et `heartbeat.txt` garde la date du dernier renouvellement. Plus de `/loop 1h` à retaper chaque semaine ; si tu en tapes un quand même, il supprime le doublon.
 
-```
-/loop 1h
-```
+Tu peux modifier `.claude/loop.md` à tout moment : la modification compte dès le réveil suivant. Pour une autre cadence, change `7 * * * *` dans `CLAUDE.md` (`7 */2 * * *` pour toutes les deux heures) et relance la session.
 
-Sans prompt, `/loop` exécute `.claude/loop.md`. Tu peux modifier ce fichier pendant que la boucle tourne : la modification compte dès le réveil suivant. L'intervalle se règle : `/loop 30m`, `/loop 2h`.
-
-> **Deux limites.** Chaque réveil consomme ton quota de forfait, même quand il ne fait rien : commence à `1h`, pas plus serré. Et la boucle expire au bout de 7 jours : relance `/loop 1h` chaque lundi, ou demande-lui de te le rappeler.
+> **Une limite.** Chaque réveil consomme ton quota de forfait, même quand il ne fait rien : reste à une heure, pas plus serré.
 >
-> **Piège.** Quand tu lui demandes en conversation « fais ça demain à 9 h », il crée une tâche qui ne vit que dans la session. Relancer la session l'efface. Ce qui doit survivre va dans `taches.md` ou `.claude/loop.md`.
+> **Piège.** Quand tu lui demandes en conversation « fais ça demain à 9 h », il crée une tâche qui ne vit que dans la session : elle survit à un `--resume`, pas à une session neuve. Ce qui doit survivre va dans `taches.md` ou `.claude/loop.md`.
 
 ### Entre deux réveils : le veilleur
 
 Le heartbeat passe toutes les heures. Ce qui arrive entre deux passages attendrait jusqu'à une heure. Le veilleur comble ce trou : un plugin livré dans `veilleur/`, chargé par `--plugin-dir veilleur` dans les commandes de l'étape 3. Il lance un « monitor », un script shell que Claude Code démarre avec la session et qui tourne jusqu'à sa fin. Le script regarde `boite/` toutes les 10 secondes. Quand un fichier y arrive, il imprime une ligne, et cette ligne réveille la session : l'assistant traite le fichier tout de suite, comme le dit la section « Boîte d'entrée » de `CLAUDE.md`.
 
-- **Il ne coûte rien tant que rien n'arrive.** La surveillance tourne en shell, hors du modèle ; seule une arrivée consomme du forfait. C'est l'inverse de `/loop 1m`, qui réveillerait le modèle soixante fois par heure pour rien.
+- **Il ne coûte rien tant que rien n'arrive.** La surveillance tourne en shell, hors du modèle ; seule une arrivée consomme du forfait. C'est l'inverse d'un heartbeat à la minute, qui réveillerait le modèle soixante fois par heure pour rien.
 - **Pour y déposer depuis le téléphone**, fais de `boite/` un dossier synchronisé. Sur macOS avec iCloud Drive : `mv boite ~/Library/Mobile\ Documents/com~apple~CloudDocs/Assistant && ln -s ~/Library/Mobile\ Documents/com~apple~CloudDocs/Assistant boite`. Un « Partager → Enregistrer dans Fichiers → Assistant » depuis l'iPhone le réveille alors. Même principe avec Syncthing, Dropbox ou un scanner qui enregistre dans un dossier.
 - **Réglable** : `VEILLEUR_INTERVALLE=30` avant `claude` dans la commande de lancement pour regarder toutes les 30 secondes.
 - **Sécurité.** Un fichier déposé vient de l'extérieur : le garde-fou lit chaque fichier ouvert dans `boite/` comme un mail. La notification ne donne que le nombre de fichiers, pas leurs noms, pour qu'un nom piégé n'arrive pas dans la session sans passer par le garde-fou.
@@ -302,6 +296,7 @@ Le heartbeat passe toutes les heures. Ce qui arrive entre deux passages attendra
 
 Vérifie le script seul : `sh veilleur/test.sh` doit afficher `ok`.
 
+- [ ] Après « salut », « montre tes tâches programmées » liste un seul heartbeat, et `heartbeat.txt` contient la date du jour.
 - [ ] Une ligne « rien » ou « fait : … » apparaît dans le terminal toutes les heures.
 - [ ] Un fichier déposé dans `boite/` est traité en moins d'une minute, sans attendre le réveil suivant, et son nom arrive dans `boite/traites.txt`.
 - [ ] Une échéance ajoutée à `taches.md` pour dans 90 minutes déclenche une notif avant l'heure.

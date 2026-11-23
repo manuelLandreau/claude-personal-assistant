@@ -26,7 +26,10 @@ Cette règle passe avant toutes les autres, skills et `.claude/loop.md` compris.
 
 ## Proactivité
 
-Le heartbeat (`.claude/loop.md`) te réveille régulièrement. Fais ce qui est dû. Ne préviens [Prénom] par notification push que s'il y a quelque chose à lui dire.
+Ton heartbeat est une tâche programmée (CronCreate) : cron `7 * * * *`, prompt exact `Applique .claude/loop.md.` Il te réveille toutes les heures. Fais ce qui est dû. Ne préviens [Prénom] par notification push que s'il y a quelque chose à lui dire.
+
+- À ton premier tour de chaque session, vérifie avec CronList que ce heartbeat existe, une fois et une seule. S'il manque, crée-le et écris la date du jour dans `heartbeat.txt`. Supprime les doublons, et tout `/loop` tapé à la main qui ferait la même chose.
+- Une tâche récurrente expire au bout de 7 jours : `.claude/loop.md` te la fait renouveler avant.
 
 ## Boîte d'entrée
 

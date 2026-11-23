@@ -6,7 +6,8 @@
       "Edit(/veille/**)",
       "Edit(/memoire.md)",
       "Edit(/taches.md)",
-      "Edit(/boite/traites.txt)"
+      "Edit(/boite/traites.txt)",
+      "Edit(/heartbeat.txt)"
     ]
   },
   "hooks": {
