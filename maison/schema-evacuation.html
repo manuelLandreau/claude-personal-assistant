@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schéma évacuation maison</title>
-<meta name="claude:search" content="Schéma 3D interactif d'un réseau d'évacuation de maison sur deux niveaux, vu en coupe. On tourne autour de la maison, on tire la chasse d'eau et on voit l'eau descendre la chute, l'air entrer ou non par la ventilation, et les siphons se vider. Compare une ventilation de chute en gaine souple avec une ventilation rigide qui sort du toit. Explication de plomberie animée.">
+<meta name="claude:search" content="Schéma 3D interactif d'un réseau d'évacuation de maison sur deux niveaux, vu en coupe. On tourne autour de la maison, on tire la chasse ou on lance une douche, et on voit l'eau descendre la chute, l'air entrer ou non par la ventilation, les siphons se vider et l'odeur sortir par une ancienne évacuation dans une cheminée. Compare une ventilation de chute en gaine souple avec une ventilation rigide qui sort du toit. Explication de plomberie animée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 #mBad[aria-pressed=true]{background:var(--bad);color:#fff}
 #mGood[aria-pressed=true]{background:var(--air);color:#fff}
 .go{background:var(--water);color:#fff;border-color:var(--water);font-weight:600}
+.go[aria-pressed=false]{background:var(--pan);color:var(--water)}
 aside{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start}
 aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
 .track{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
@@ -68,8 +69,8 @@ aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
 <body>
 <header class="band">
  <div class="in">
-  <h1>La chute d'eau manque d'air, alors elle le vole aux siphons de la salle de bain</h1>
-  <p class="lead">Quand on tire la chasse à l'étage, l'eau qui descend aspire de l'air derrière elle. Chez nous, la ventilation qui devrait amener cet air passe par une gaine souple qui bloque. Lance l'animation et compare avec ce qu'il faudrait.</p>
+  <h1>La chute d'eau ne respire pas : elle vide les siphons en haut et pousse l'odeur en bas</h1>
+  <p class="lead">Deux défauts se cumulent. La ventilation de la chute passe par une gaine souple qui bloque et qui finit dans une cheminée. Et derrière le WC du bas, une ancienne évacuation de chaudière en Ø40 laisse sortir l'air de l'égout dans cette même cheminée. Lance la chasse ou la douche, puis compare avec ce qu'il faudrait.</p>
  </div>
 </header>
 
@@ -87,26 +88,39 @@ aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
      <button id="mBad" aria-pressed="true">Chez nous aujourd'hui</button>
      <button id="mGood" aria-pressed="false">Ce qu'il faudrait</button>
     </div>
-    <button id="flush" class="go">Tirer la chasse à l'étage</button>
+    <button id="flush" class="go" aria-pressed="true">Chasse d'eau en haut</button>
+    <button id="shower" class="go" aria-pressed="false">Douche en haut</button>
     <button id="pause">Pause</button>
     <button id="lbl" aria-pressed="true">Étiquettes</button>
    </div>
   </div>
   <aside>
-   <h3>Dépression dans la chute</h3>
+   <h3 id="gt">Dépression dans la chute</h3>
    <div class="track"><div id="fill"></div></div>
    <p id="gv">nulle</p>
-   <ol class="steps" id="sBad">
+   <ol class="steps" id="sBw">
     <li><b>On tire la chasse</b>6 litres d'<span class="w">eau</span> partent d'un coup dans la chute en PVC Ø100.</li>
     <li><b>L'eau fait piston</b>Elle remplit le tuyau en descendant. Derrière elle, ça aspire, comme une seringue qu'on tire.</li>
     <li><b>L'air ne passe pas par le haut</b>L'<span class="a">air</span> devrait arriver du toit. Mais la gaine souple est écrasée et fait un ventre où l'eau de condensation stagne : <span class="r">bouchon</span>.</li>
     <li><b>Les siphons paient</b>La chute aspire l'air par le plus proche : la douche et les vasques, branchées juste sous le WC. Glouglou, siphons vidés, <span class="o">odeurs d'égout</span>.</li>
    </ol>
-   <ol class="steps" id="sGood" hidden>
+   <ol class="steps" id="sGw" hidden>
     <li><b>On tire la chasse</b>6 litres d'<span class="w">eau</span> partent d'un coup dans la chute en PVC Ø100.</li>
     <li><b>L'eau fait piston</b>Elle remplit le tuyau en descendant. Derrière elle, ça aspire.</li>
     <li><b>L'air arrive par le toit</b>L'<span class="a">air</span> entre en haut d'un tuyau rigide Ø100, droit, qui sort du toit. Il suit l'eau sans forcer.</li>
     <li><b>Les siphons ne bougent pas</b>Pas de glouglou, l'eau des siphons reste en place et bloque les odeurs.</li>
+   </ol>
+   <ol class="steps" id="sBs" hidden>
+    <li><b>On prend une douche en haut</b>L'<span class="w">eau</span> coule en continu par le raccord sous le plancher, puis descend la chute.</li>
+    <li><b>L'eau pousse l'air devant elle</b>En bas de la chute, l'air de l'égout est comprimé. Il doit sortir quelque part.</li>
+    <li><b>Pas par le haut</b>La gaine souple est bouchée par son ventre d'eau. Et même ouverte, elle finit dans la cheminée, pas dehors.</li>
+    <li><b>Il sort par le point faible</b>L'ancienne évac Ø40 de chaudière, derrière le WC du bas, n'a plus d'eau pour faire barrière. L'<span class="o">air de l'égout</span> sort dans la cheminée et ressort au WC du bas.</li>
+   </ol>
+   <ol class="steps" id="sGs" hidden>
+    <li><b>On prend une douche en haut</b>L'<span class="w">eau</span> coule en continu par le raccord sous le plancher, puis descend la chute.</li>
+    <li><b>L'eau pousse l'air devant elle</b>L'air de la chute doit sortir quelque part.</li>
+    <li><b>Il sort par le toit</b>L'<span class="a">air</span> remonte par la ventilation rigide Ø100 et part dehors, au-dessus du toit.</li>
+    <li><b>Rien ne sort en bas</b>L'ancienne évac Ø40 est bouchée au ras de la chute. Le WC du bas ne sent plus rien.</li>
    </ol>
   </aside>
  </div>
@@ -115,12 +129,14 @@ aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
 <section class="band why">
  <div class="in two">
   <div>
-   <h2>Pourquoi la gaine souple bloque</h2>
+   <h2>Pourquoi ça bloque et par où ça fuit</h2>
    <ul>
     <li>C'est du conduit de VMC, fait pour de l'air sec et sans pression. Pas pour une chute d'eaux usées.</li>
     <li>Elle s'écrase facilement, surtout aux passages de plafond et de coffrage. Le diamètre utile fond.</li>
     <li>Elle fait des ventres. L'air de l'égout est chaud et humide : il condense dedans, l'eau reste au point bas et ferme le passage.</li>
     <li>Ses parois annelées freinent l'air au moment où la chute en a besoin d'un coup.</li>
+    <li>Elle finit dans la cheminée, dans les combles. Même débouchée, l'air de l'égout resterait dans la maison au lieu de partir dehors.</li>
+    <li>L'ancienne évac Ø40 de chaudière, derrière le WC du bas, est toujours branchée sur la chute. Plus de chaudière, donc plus d'eau dans son siphon (s'il y en a un) : c'est un trou direct vers l'égout, qui débouche dans la cheminée.</li>
    </ul>
   </div>
   <div>
@@ -129,8 +145,9 @@ aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
     <li>Glouglou dans la douche ou les lavabos quand on tire la chasse du haut.</li>
     <li>L'eau du siphon baisse ou disparaît. Sans cette eau, rien n'arrête l'odeur d'égout.</li>
     <li>Le WC du haut se vide mal ou lentement, parfois.</li>
+    <li>Odeur d'égout au WC du bas quand quelqu'un prend sa douche en haut.</li>
    </ul>
-   <p class="note">Schéma simplifié d'après la description de la maison. Positions et trajets sont approximatifs, notamment le collecteur sous dalle et la sortie vers le regard.</p>
+   <p class="note">Schéma simplifié d'après la description de la maison. Positions et trajets sont approximatifs, notamment la cheminée, le départ de l'ancienne évac Ø40, le collecteur sous dalle et la sortie vers le regard.</p>
   </div>
  </div>
 </section>
@@ -145,8 +162,10 @@ aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
    <h2>Ce qu'il faut faire</h2>
    <ol>
     <li><b>Remplacer la gaine souple</b> par du PVC rigide Ø100 depuis le haut de la chute, le plus droit possible, sans point bas.</li>
-    <li><b>Sortir en toiture</b> avec une tuile à douille et un chapeau de ventilation.</li>
+    <li><b>Sortir dehors, au-dessus du toit</b>, avec une tuile à douille et un chapeau de ventilation. Pas dans la cheminée.</li>
+    <li><b>Boucher l'ancienne évac Ø40</b> au ras de la chute avec un bouchon PVC collé, ou supprimer la dérivation.</li>
     <li><b>Si le toit est vraiment compliqué</b>, un clapet aérateur (entrée d'air à membrane) en haut de la chute dans les combles laisse entrer l'air sans laisser sortir l'odeur. À valider avec un plombier pour notre maison.</li>
+    <li><b>Pour vérifier l'idée</b> : boucher provisoirement le bout de l'ancienne évac (bouchon, ou sac plastique serré au collier), puis prendre une douche en haut. Si le WC du bas ne sent plus, c'est elle.</li>
     <li><b>En attendant</b>, tendre la gaine pour supprimer le ventre et la vider de son eau. Ça soulage, ça ne règle pas.</li>
    </ol>
   </div>
@@ -182,7 +201,7 @@ const M={
  ceram:mat(0xfbfbfa,{roughness:.25}),wood:mat(0xb48d60),steel:mat(0xc9ced4,{metalness:.75,roughness:.3}),
  boiler:mat(0xf0f0ee,{roughness:.3}),resin:mat(0xd9dcdf),red:mat(0xd33a28,{emissive:0x6a1a10,emissiveIntensity:.3}),
  wall:ghost(0xffffff,.08),slab:ghost(0xd6cfc3,.5),earth:ghost(0x8a6a48,.22),glass:ghost(0x9fd3e6,.25),
- box:ghost(0xe8dcc8,.3),roof:ghost(0xb5583c,.16),trap:ghost(0xb8bec6,.38)
+ box:ghost(0xe8dcc8,.3),flue:ghost(0xb07a55,.24),hole:mat(0x2a2420),roof:ghost(0xb5583c,.16),trap:ghost(0xb8bec6,.38)
 };
 const lineMat=new THREE.LineBasicMaterial({color:0x9a948a,transparent:true,opacity:.7});
 const G=new THREE.Group();scene.add(G);
@@ -285,6 +304,13 @@ pipe([V(-6.28,-.55,Z),V(3.92,-.55,Z)],.05);
 pipe([V(0,-.55,Z),V(0,-.62,3.9)],.058);
 // chute commune
 pipe([V(0,-.55,Z),V(0,3.35,Z)],.07);
+/* ---- cheminée + ancienne évac chaudière Ø40 ---- */
+box(-.78,-.22,0,6.6,-2.5,-1.98,M.flue,G,true);
+box(-.66,-.34,.3,.75,-1.99,-1.965,M.hole);
+pipe([V(0,.5,Z),V(-.2,.5,Z)],.03);
+pipe([V(-.2,.5,Z),V(-.5,.5,Z),V(-.5,1.9,Z)],.03,M.pvc,bad);
+{const r=new THREE.Mesh(new THREE.TorusGeometry(.034,.012,8,20),M.red);r.rotation.x=Math.PI/2;r.position.set(-.5,1.9,Z);bad.add(r);
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(.042,.042,.05,16),M.pvc);c.rotation.z=Math.PI/2;c.position.set(-.22,.5,Z);good.add(c);}
 
 /* ---- ventilation : correcte ---- */
 pipe([V(0,3.35,Z),V(0,6.35,Z)],.07,M.pvc,good);
@@ -294,7 +320,7 @@ pipe([V(0,3.35,Z),V(0,6.35,Z)],.07,M.pvc,good);
 /* ---- ventilation : actuelle ---- */
 pipe([V(0,3.35,Z),V(1.0,3.35,Z)],.07,M.pvc,bad);
 {const m=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.12,20),M.red);m.rotation.z=Math.PI/2;m.position.set(1.0,3.35,Z);bad.add(m);}
-const flex=new THREE.CatmullRomCurve3([V(1.0,3.35,Z),V(1.2,3.5,Z),V(1.2,4.5,-2.22),V(1.15,5.45,-2.2),V(1.4,5.85,-2.1),V(1.9,5.68,-2.0),V(2.35,5.58,-1.95),V(2.85,5.7,-1.9),V(3.35,6.0,-1.8),V(3.55,6.35,-1.75)]);
+const flex=new THREE.CatmullRomCurve3([V(1.0,3.35,Z),V(1.2,3.5,Z),V(1.2,4.5,-2.22),V(1.15,5.45,-2.2),V(1.25,5.85,-2.1),V(.85,5.7,-2.0),V(.45,5.6,-1.95),V(.05,5.68,-1.95),V(-.25,5.85,-2.05),V(-.45,5.95,-2.2)]);
 bad.add(new THREE.Mesh(new THREE.TubeGeometry(flex,160,.046,14,false),M.flex));
 let sLow=.5,sPinch=0,yMin=9;
 for(let i=0;i<=300;i++){const s=i/300,p=flex.getPointAt(s);if(s>.45&&s<.9&&p.y<yMin){yMin=p.y;sLow=s;}if(!sPinch&&p.y>5.4)sPinch=s;}
@@ -305,7 +331,6 @@ for(let i=0;i<=300;i++){const s=i/300,p=flex.getPointAt(s);if(s>.45&&s<.9&&p.y<y
 const pLow=flex.getPointAt(sLow);
 {const w=new THREE.Mesh(new THREE.SphereGeometry(.043,18,12),M.water);w.position.copy(pLow).add(V(0,-.008,0));
  w.scale.set(4.2,.75,1);w.quaternion.setFromUnitVectors(V(1,0,0),flex.getTangentAt(sLow).setY(0).normalize());bad.add(w);}
-{const e=flex.getPointAt(1),c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.05,16),M.pvc);c.position.copy(e).add(V(0,.03,0));bad.add(c);}
 
 /* ---- particules ---- */
 const dummy=new THREE.Object3D(),tmp=V(0,0,0);
@@ -320,39 +345,54 @@ const sPaths=[
  poly([V(4.2,3.95,-2.0),V(4.2,3.62,-2.0),V(4.25,3.42,-2.0),V(4.37,3.42,-2.0),V(4.42,3.62,-2.0),V(4.42,3.62,Z),V(4.42,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)]),
  poly([V(5.2,3.95,-2.0),V(5.2,3.62,-2.0),V(5.25,3.42,-2.0),V(5.37,3.42,-2.0),V(5.42,3.62,-2.0),V(5.42,3.62,Z),V(5.42,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)]),
  poly([V(1.7,3.15,-1.1),V(1.7,2.8,-1.1),V(1.75,2.67,-1.1),V(1.82,2.67,-1.1),V(1.854,2.8,-1.1),V(1.854,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)])];
+const gasP=cloud(16,.035,M.odor),gasR=cloud(30,.1,M.odor);
+const shPath=poly([V(1.7,3.0,-1.1),V(1.7,2.8,-1.1),V(1.75,2.67,-1.1),V(1.82,2.67,-1.1),V(1.854,2.8,-1.1),V(1.854,2.72,Z),V(0,2.72,Z),V(0,-.55,Z),V(0,-.62,3.9)]);
+const oldPath=poly([V(0,1.4,Z),V(0,.5,Z),V(-.5,.5,Z),V(-.5,1.9,Z)]);
+const outPath=poly([V(-.5,1.95,Z),V(-.5,1.2,-2.15),V(-.5,.55,-2.05),V(-.4,.75,-1.6),V(-.2,1.45,-.7)]);
 const drains=[V(4.2,3.84,-2.0),V(5.2,3.84,-2.0),V(1.7,3.0,-1.1)];
 
 /* ---- étiquettes ---- */
 const L=[
- ['Chute PVC Ø100',V(0,1.5,Z)],['WC étage',V(0,3.95,-1.45)],['Douche',V(1.7,3.35,-.7)],['2 vasques',V(4.7,4.15,-2.0)],
+ ['Chute PVC Ø100',V(.15,-.2,Z)],['WC étage',V(0,3.95,-1.45)],['Douche',V(1.7,3.35,-.7)],['2 vasques',V(4.7,4.15,-2.0)],
  ['Coffrage douche',V(1.7,5.1,-1.85)],['Raccord douche + vasques',V(1.9,2.72,Z)],
  ['WC RDC',V(0,1.05,-1.45)],['Lave-mains',V(-.8,1.15,-.7)],['Évier garage',V(-6.5,1.2,-2.0)],
  ['Chaudière',V(-3.5,2.4,-2.3)],['Évac condensats',V(-3.5,.5,-2.3)],['Évier cuisine',V(3.8,1.2,-2.1)],['Vers le regard',V(0,-.62,3.7)],
  ['Rigide',V(.5,3.55,Z),'',m=>m==='bad'],['Gaine souple type VMC',V(1.2,4.6,-2.2),'warn',m=>m==='bad'],
  ['Ventre plein d\'eau',V(pLow.x,pLow.y+.22,pLow.z),'warn',m=>m==='bad'],['Écrasée',flex.getPointAt(sPinch).add(V(-.5,-.1,0)),'warn',m=>m==='bad'],
  ['Ventilation rigide Ø100 hors toit',V(0,6.85,Z),'ok',m=>m==='good'],
+ ['Cheminée',V(-.5,4.3,-1.98)],['Ancienne évac chaudière Ø40',V(-.5,1.55,-1.95),'',m=>m==='bad'],
+ ['Bout ouvert, sans eau',V(-.5,2.1,Z),'warn',m=>m==='bad'],['Ø40 bouchée',V(-.3,.7,Z),'ok',m=>m==='good'],
+ ['La gaine finit dans la cheminée',V(-.5,6.2,-2.2),'warn',m=>m==='bad'],
  ['Garage',V(-5,.15,1.2),'room'],['Cuisine',V(5.6,.15,1.2),'room'],['WC',V(.3,.15,1.2),'room'],
  ['Salle de bain + WC',V(3,3.05,1.1),'room'],['Combles',V(-4,5.55,.3),'room'],
  // dynamiques
- ['L\'air ne passe pas',V(pLow.x,pLow.y+.55,pLow.z),'warn',(m,t)=>m==='bad'&&t>1&&t<4.6,1],
- ['Air du toit',V(0,5.1,Z),'ok',(m,t)=>m==='good'&&t>.9&&t<4.4,1],
- ['Glouglou',V(4.2,4.15,-1.9),'warn',(m,t)=>m==='bad'&&t>1.3&&t<4,1],['Glouglou',V(5.2,4.15,-1.9),'warn',(m,t)=>m==='bad'&&t>1.5&&t<4,1],
- ['Glouglou',V(1.7,3.4,-1.0),'warn',(m,t)=>m==='bad'&&t>1.2&&t<4,1],
- ['Odeurs d\'égout',V(3.4,4.7,-1.6),'odor',(m,t)=>m==='bad'&&t>4.6,1],
- ['Siphons pleins',V(4.7,4.15,-1.9),'ok',(m,t)=>m==='good'&&t>3.2,1]
+ ['L\'air ne passe pas',V(pLow.x,pLow.y+.55,pLow.z),'warn',(m,t,s)=>m==='bad'&&(s==='wc'?t>1&&t<4.6:t>1.5&&t<8.8),1],
+ ['Air poussé dehors',V(0,6.05,Z),'ok',(m,t,s)=>m==='good'&&s==='sh'&&t>1.2&&t<8.6,1],
+ ['Odeur au WC du bas',V(-.2,1.8,-.6),'odor',(m,t,s)=>m==='bad'&&s==='sh'&&t>3.2,1],
+ ['Rien ne sort en bas',V(-.2,1.6,-.6),'ok',(m,t,s)=>m==='good'&&s==='sh'&&t>3.2,1],
+ ['Air du toit',V(0,5.1,Z),'ok',(m,t,s)=>m==='good'&&s==='wc'&&t>.9&&t<4.4,1],
+ ['Glouglou',V(4.2,4.15,-1.9),'warn',(m,t,s)=>m==='bad'&&s==='wc'&&t>1.3&&t<4,1],['Glouglou',V(5.2,4.15,-1.9),'warn',(m,t,s)=>m==='bad'&&s==='wc'&&t>1.5&&t<4,1],
+ ['Glouglou',V(1.7,3.4,-1.0),'warn',(m,t,s)=>m==='bad'&&s==='wc'&&t>1.2&&t<4,1],
+ ['Odeurs d\'égout',V(3.4,4.7,-1.6),'odor',(m,t,s)=>m==='bad'&&s==='wc'&&t>4.6,1],
+ ['Siphons pleins',V(4.7,4.15,-1.9),'ok',(m,t,s)=>m==='good'&&s==='wc'&&t>3.2,1]
 ].map(([t,p,c,f,dyn])=>{const e=document.createElement('div');e.className='lb '+(c||'');e.textContent=t;labBox.appendChild(e);return{e,p,f,dyn,v:V(0,0,0),on:false};});
 
 /* ---- état & contrôles ---- */
-let mode='bad',t=reduce?7:0,playing=!reduce,showLab=true,once=false,W=1,H=1,first=true;
-const bB=$('#mBad'),bG=$('#mGood'),bP=$('#pause'),bL=$('#lbl'),sB=$('#sBad'),sG=$('#sGood');
-function setMode(m){mode=m;bB.setAttribute('aria-pressed',m==='bad');bG.setAttribute('aria-pressed',m==='good');
- bad.visible=m==='bad';good.visible=m==='good';sB.hidden=m!=='bad';sG.hidden=m!=='good';
- if(!reduce){t=0;playing=true;bP.textContent='Pause';}else t=7;}
-bB.addEventListener('click',()=>setMode('bad'));bG.addEventListener('click',()=>setMode('good'));
-$('#flush').addEventListener('click',()=>{t=0;playing=true;once=reduce;bP.textContent='Pause';});
+let mode='bad',sc='wc',t=reduce?7:0,playing=!reduce,showLab=true,once=false,W=1,H=1,first=true;
+const bB=$('#mBad'),bG=$('#mGood'),bP=$('#pause'),bL=$('#lbl'),bF=$('#flush'),bS=$('#shower'),gt=$('#gt');
+const lists={bad:{wc:$('#sBw'),sh:$('#sBs')},good:{wc:$('#sGw'),sh:$('#sGs')}};
+function sync(){bB.setAttribute('aria-pressed',mode==='bad');bG.setAttribute('aria-pressed',mode==='good');
+ bad.visible=mode==='bad';good.visible=mode==='good';
+ for(const m in lists)for(const k in lists[m])lists[m][k].hidden=!(m===mode&&k===sc);
+ bF.setAttribute('aria-pressed',sc==='wc');bS.setAttribute('aria-pressed',sc==='sh');
+ gt.textContent=sc==='wc'?'Dépression dans la chute':'Surpression en bas de la chute';}
+function go(){if(reduce&&!once){t=7;return;}t=0;playing=true;bP.textContent='Pause';}
+bB.addEventListener('click',()=>{mode='bad';sync();go();});bG.addEventListener('click',()=>{mode='good';sync();go();});
+bF.addEventListener('click',()=>{sc='wc';sync();once=reduce;go();});
+bS.addEventListener('click',()=>{sc='sh';sync();once=reduce;go();});
 bP.addEventListener('click',()=>{playing=!playing;bP.textContent=playing?'Pause':'Reprendre';});
 bL.addEventListener('click',()=>{showLab=!showLab;bL.setAttribute('aria-pressed',showLab);});
-setMode('bad');if(reduce){playing=false;bP.textContent='Reprendre';}
+sync();if(reduce){playing=false;bP.textContent='Reprendre';}
 
 /* ---- thème ---- */
 function theme(){const bg=new THREE.Color(getComputedStyle(wrap).backgroundColor);
@@ -370,39 +410,53 @@ const ro=new ResizeObserver(size);ro.observe(wrap);size();
 
 const sm=(a,b,x)=>{x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x);};
 const press=x=>x>.8&&x<4.1?Math.sin(Math.PI*(x-.8)/3.3):0;
-const fill=$('#fill'),gv=$('#gv'),stB=[...sB.children],stG=[...sG.children];
+const fill=$('#fill'),gv=$('#gv');
 const traps=[[vas[0],.74],[vas[1],.7],[tShower,.82],[tLave,.25],[tGar,0],[tCui,0]];
 let last=performance.now();msg.hidden=true;
 
 function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
  if(playing){t+=dt;if(t>11.5){if(once||reduce){t=11.5;playing=false;bP.textContent='Reprendre';}else t=0;}}
- const B=mode==='bad',p=press(t);
+const B=mode==='bad',WC=sc==='wc',p=WC?press(t):0,q=WC?0:sm(1,2.5,t)*(1-sm(8,9,t));
+ const hid=tmp.set(0,-50,0).clone();
  // eau
- for(let i=0;i<water.count;i++){const s=(t-.6)/2.3-i*.005;if(s>0&&s<1){put(water,i,wPath.at(s**1.1,tmp),1);}else put(water,i,tmp.set(0,-50,0),0);}
+ for(let i=0;i<water.count;i++){let pos=null;
+  if(WC){const s=(t-.6)/2.3-i*.005;if(s>0&&s<1)pos=wPath.at(s**1.1,tmp);}
+  else{const u=(t-.4)*.3-i/water.count;if(u>0){const f=u%1;if(t-f/.3<8)pos=shPath.at(f,tmp);}}
+  put(water,i,pos||hid,pos?1:0);}
  water.instanceMatrix.needsUpdate=true;
- // air par le toit (correct)
- for(let i=0;i<airG.count;i++){const on=!B&&t>.9&&t<4.4;put(airG,i,gPath.at(((t-.9)*.7+i/airG.count)%1,tmp),on?1:0);}
+ // air par la ventilation rigide (correct) : aspiré vers le bas (chasse) ou poussé dehors (douche)
+ for(let i=0;i<airG.count;i++){const k=((t-(WC?.9:1.2))*(WC?.7:.5)+i/airG.count)%1,on=!B&&(WC?t>.9&&t<4.4:t>1.2&&t<8.6);
+  put(airG,i,on?gPath.at(WC?k:1-k,tmp):hid,on?1:0);}
  airG.instanceMatrix.needsUpdate=true;
  // air bloqué au ventre (actuel)
- for(let i=0;i<airB.count;i++){const on=B&&t>.9&&t<4.6,k=((t-.9)*.45+i/airB.count)%1;
-  put(airB,i,flex.getPointAt(Math.min(Math.max(1-k*(1-sLow-.02),0),1)),on?1:0);}
+ for(let i=0;i<airB.count;i++){const on=B&&(WC?t>.9&&t<4.6:t>1.5&&t<8.8),k=((t-(WC?.9:1.5))*.45+i/airB.count)%1;
+  const s=WC?1-k*(1-sLow-.02):k*(sLow-.02);put(airB,i,on?flex.getPointAt(Math.min(Math.max(s,0),1)):hid,on?1:0);}
  airB.instanceMatrix.needsUpdate=true;
- // air aspiré par les siphons
- for(let j=0;j<3;j++)for(let i=0;i<suckN;i++){const on=B&&t>1.1&&t<3.9;put(suck,j*suckN+i,sPaths[j].at(((t-1.1)*.5+i/suckN)%1,tmp),on?1:0);}
+ // air aspiré par les siphons (chasse)
+ for(let j=0;j<3;j++)for(let i=0;i<suckN;i++){const on=WC&&B&&t>1.1&&t<3.9;put(suck,j*suckN+i,on?sPaths[j].at(((t-1.1)*.5+i/suckN)%1,tmp):hid,on?1:0);}
  suck.instanceMatrix.needsUpdate=true;
- // odeurs
- for(let j=0;j<3;j++)for(let i=0;i<odN;i++){const on=B&&t>4.4,k=((t-4.4)*.32+i/odN)%1,d=drains[j];
-  tmp.set(d.x+Math.sin(i*1.7+t*.9)*.22*k,d.y+k*1.4,d.z+.25*k+Math.cos(i*2.3+t)*.12*k);put(odor,j*odN+i,tmp,on?(1-k*.6):0);}
+ // odeurs aux siphons (chasse)
+ for(let j=0;j<3;j++)for(let i=0;i<odN;i++){const on=WC&&B&&t>4.4,k=((t-4.4)*.32+i/odN)%1,d=drains[j];
+  tmp.set(d.x+Math.sin(i*1.7+t*.9)*.22*k,d.y+k*1.4,d.z+.25*k+Math.cos(i*2.3+t)*.12*k);put(odor,j*odN+i,on?tmp:hid,on?(1-k*.6):0);}
  odor.instanceMatrix.needsUpdate=true;
+ // air d'égout poussé dans l'ancienne évac Ø40 (douche)
+ for(let i=0;i<gasP.count;i++){const u=(t-1.5)*.5-i/gasP.count,on=!WC&&B&&u>0&&t<8.8;put(gasP,i,on?oldPath.at(u%1,tmp):hid,on?1:0);}
+ gasP.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<gasR.count;i++){const u=(t-2.2)*.22-i/gasR.count,on=!WC&&B&&u>0;
+  if(on){const k=u%1;outPath.at(k,tmp);tmp.x+=Math.sin(i*1.9+t*.8)*.25*k;tmp.y+=Math.cos(i*1.3+t*.7)*.15*k;}
+  put(gasR,i,on?tmp:hid,on?.5+.7*(u%1):0);}
+ gasR.instanceMatrix.needsUpdate=true;
  // siphons
- for(const[tr,a]of traps)tr.set(B?1-a*sm(1.1,3.5,t):1-.05*p);
+ for(const[tr,a]of traps)tr.set(!WC?1:B?1-a*sm(1.1,3.5,t):1-.05*p);
  // jauge + étapes
- const g=B?p:p*.12;fill.style.width=(g*100).toFixed(1)+'%';fill.style.background=B?'var(--bad)':'var(--air)';
- gv.textContent=g>.6?'forte : les siphons se font aspirer':g>.25?'moyenne':g>.02?'faible, l\'air compense':'nulle';
- const st=t<.9?0:t<2.6?1:t<4.3?2:3;(B?stB:stG).forEach((li,i)=>li.classList.toggle('on',i===st));
+ const g=WC?(B?p:p*.12):(B?q*.85:q*.1);fill.style.width=(g*100).toFixed(1)+'%';fill.style.background=B?'var(--bad)':'var(--air)';
+ gv.textContent=WC?(g>.6?'forte : les siphons se font aspirer':g>.25?'moyenne':g>.02?'faible, l\'air compense':'nulle')
+  :(g>.5?'forte : l\'air de l\'égout cherche une sortie':g>.2?'moyenne':g>.02?'faible, l\'air sort par le toit':'nulle');
+ const st=WC?(t<.9?0:t<2.6?1:t<4.3?2:3):(t<1?0:t<2.2?1:t<3.6?2:3);
+ [...lists[mode][sc].children].forEach((li,i)=>li.classList.toggle('on',i===st));
  ctl.update();renderer.render(scene,cam);
  // étiquettes
- for(const l of L){const vis=(showLab||l.dyn)&&(!l.f||l.f(mode,t));
+ for(const l of L){const vis=(showLab||l.dyn)&&(!l.f||l.f(mode,t,sc));
   if(vis){l.v.copy(l.p).project(cam);if(l.v.z>1){l.e.style.display='none';continue;}
    l.e.style.display='block';l.e.style.transform=`translate(${((l.v.x+1)/2*W).toFixed(1)}px,${((1-l.v.y)/2*H).toFixed(1)}px) translate(-50%,-100%)`;}
   else if(l.e.style.display!=='none')l.e.style.display='none';}
