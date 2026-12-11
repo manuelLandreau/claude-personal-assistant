@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schéma évacuation maison</title>
+<meta name="claude:search" content="Schéma 3D interactif d'un réseau d'évacuation de maison sur deux niveaux, vu en coupe. On tourne autour de la maison, on tire la chasse d'eau et on voit l'eau descendre la chute, l'air entrer ou non par la ventilation, et les siphons se vider. Compare une ventilation de chute en gaine souple avec une ventilation rigide qui sort du toit. Explication de plomberie animée.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2efe9,#15171b);--ink:light-dark(#17191d,#ecebe7);--mut:light-dark(#555a62,#a6aab1);--pan:light-dark(#ffffff,#1f2227);--line:light-dark(#dcd6cb,#333840);--water:#1f6fe0;--air:light-dark(#0b8f84,#2fcfbd);--bad:#d33a28;--odor:light-dark(#7a671c,#b89c37);--deep:#0f2a47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:24ch;letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;font-weight:800;margin:0 0 14px}
+.lead{font-size:17px;max-width:64ch;margin:0;color:var(--mut)}
+.viewer{padding-top:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+#wrap{position:relative;height:clamp(480px,72vh,720px);border-radius:14px;overflow:hidden;background:var(--pan);border:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:6px;background:var(--pan);color:var(--ink);border:1px solid var(--line);white-space:nowrap;display:none}
+.lb.warn{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:600}
+.lb.ok{background:var(--air);color:#fff;border-color:var(--air);font-weight:600}
+.lb.odor{background:var(--odor);color:#fff;border-color:var(--odor);font-weight:600}
+.lb.room{background:none;border:0;color:var(--mut);font-weight:600;font-size:14px}
+#msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mut);font-size:16px;padding:20px;text-align:center}
+.hint{position:absolute;left:12px;bottom:10px;margin:0;font-size:13px;color:var(--mut);pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--pan);gap:3px}
+.seg button{border:0;border-radius:8px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#mBad[aria-pressed=true]{background:var(--bad);color:#fff}
+#mGood[aria-pressed=true]{background:var(--air);color:#fff}
+.go{background:var(--water);color:#fff;border-color:var(--water);font-weight:600}
+aside{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start}
+aside h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
+.track{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+#fill{height:100%;width:0;background:var(--bad);border-radius:7px}
+#gv{font-weight:800;font-size:22px;line-height:1.1;margin:8px 0 0}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.steps li{padding:10px 12px;border-radius:10px;border:1px solid transparent;color:var(--mut);font-size:15px;line-height:1.45}
+.steps li b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.steps li.on{border-color:var(--ink);color:var(--ink);background:var(--bg)}
+.w{color:var(--water);font-weight:600}.a{color:var(--air);font-weight:600}.o{color:var(--odor);font-weight:600}.r{color:var(--bad);font-weight:600}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.why ul{margin:0;padding-left:20px;display:grid;gap:10px;max-width:62ch}
+.fix{background:var(--deep);color:#eef3f8}
+.fix h2{color:#fff}
+.fix ol{margin:0;padding-left:22px;display:grid;gap:12px;max-width:62ch}
+.fix b{color:#fff}
+.big{font-size:clamp(40px,6vw,72px);font-weight:800;line-height:1;margin:0 0 6px;color:#7fb6ff}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.fix .note{color:#a9bfd6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>La chute d'eau manque d'air, alors elle le vole aux siphons de la salle de bain</h1>
+  <p class="lead">Quand on tire la chasse à l'étage, l'eau qui descend aspire de l'air derrière elle. Chez nous, la ventilation qui devrait amener cet air passe par une gaine souple qui bloque. Lance l'animation et compare avec ce qu'il faudrait.</p>
+ </div>
+</header>
+
+<main class="band viewer">
+ <div class="in grid">
+  <div>
+   <div id="wrap">
+    <canvas id="c" aria-label="Maison en coupe avec son réseau d'évacuation en 3D"></canvas>
+    <div id="labels"></div>
+    <p id="msg">Chargement de la 3D…</p>
+    <p class="hint">Glisse pour tourner, pince ou molette pour zoomer</p>
+   </div>
+   <div class="bar">
+    <div class="seg" role="group" aria-label="Installation">
+     <button id="mBad" aria-pressed="true">Chez nous aujourd'hui</button>
+     <button id="mGood" aria-pressed="false">Ce qu'il faudrait</button>
+    </div>
+    <button id="flush" class="go">Tirer la chasse à l'étage</button>
+    <button id="pause">Pause</button>
+    <button id="lbl" aria-pressed="true">Étiquettes</button>
+   </div>
+  </div>
+  <aside>
+   <h3>Dépression dans la chute</h3>
+   <div class="track"><div id="fill"></div></div>
+   <p id="gv">nulle</p>
+   <ol class="steps" id="sBad">
+    <li><b>On tire la chasse</b>6 litres d'<span class="w">eau</span> partent d'un coup dans la chute en PVC Ø100.</li>
+    <li><b>L'eau fait piston</b>Elle remplit le tuyau en descendant. Derrière elle, ça aspire, comme une seringue qu'on tire.</li>
+    <li><b>L'air ne passe pas par le haut</b>L'<span class="a">air</span> devrait arriver du toit. Mais la gaine souple est écrasée et fait un ventre où l'eau de condensation stagne : <span class="r">bouchon</span>.</li>
+    <li><b>Les siphons paient</b>La chute aspire l'air par le plus proche : la douche et les vasques, branchées juste sous le WC. Glouglou, siphons vidés, <span class="o">odeurs d'égout</span>.</li>
+   </ol>
+   <ol class="steps" id="sGood" hidden>
+    <li><b>On tire la chasse</b>6 litres d'<span class="w">eau</span> partent d'un coup dans la chute en PVC Ø100.</li>
+    <li><b>L'eau fait piston</b>Elle remplit le tuyau en descendant. Derrière elle, ça aspire.</li>
+    <li><b>L'air arrive par le toit</b>L'<span class="a">air</span> entre en haut d'un tuyau rigide Ø100, droit, qui sort du toit. Il suit l'eau sans forcer.</li>
+    <li><b>Les siphons ne bougent pas</b>Pas de glouglou, l'eau des siphons reste en place et bloque les odeurs.</li>
+   </ol>
+  </aside>
+ </div>
+</main>
+
+<section class="band why">
+ <div class="in two">
+  <div>
+   <h2>Pourquoi la gaine souple bloque</h2>
+   <ul>
+    <li>C'est du conduit de VMC, fait pour de l'air sec et sans pression. Pas pour une chute d'eaux usées.</li>
+    <li>Elle s'écrase facilement, surtout aux passages de plafond et de coffrage. Le diamètre utile fond.</li>
+    <li>Elle fait des ventres. L'air de l'égout est chaud et humide : il condense dedans, l'eau reste au point bas et ferme le passage.</li>
+    <li>Ses parois annelées freinent l'air au moment où la chute en a besoin d'un coup.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Ce qu'on entend et ce qu'on sent</h2>
+   <ul>
+    <li>Glouglou dans la douche ou les lavabos quand on tire la chasse du haut.</li>
+    <li>L'eau du siphon baisse ou disparaît. Sans cette eau, rien n'arrête l'odeur d'égout.</li>
+    <li>Le WC du haut se vide mal ou lentement, parfois.</li>
+   </ul>
+   <p class="note">Schéma simplifié d'après la description de la maison. Positions et trajets sont approximatifs, notamment le collecteur sous dalle et la sortie vers le regard.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band fix">
+ <div class="in two">
+  <div>
+   <p class="big">Ø100 rigide</p>
+   <p>La règle (DTU 60.11) : la chute se prolonge au même diamètre, en ventilation primaire, jusqu'au-dessus du toit.</p>
+  </div>
+  <div>
+   <h2>Ce qu'il faut faire</h2>
+   <ol>
+    <li><b>Remplacer la gaine souple</b> par du PVC rigide Ø100 depuis le haut de la chute, le plus droit possible, sans point bas.</li>
+    <li><b>Sortir en toiture</b> avec une tuile à douille et un chapeau de ventilation.</li>
+    <li><b>Si le toit est vraiment compliqué</b>, un clapet aérateur (entrée d'air à membrane) en haut de la chute dans les combles laisse entrer l'air sans laisser sortir l'odeur. À valider avec un plombier pour notre maison.</li>
+    <li><b>En attendant</b>, tendre la gaine pour supprimer le ventre et la vider de son eau. Ça soulage, ça ne règle pas.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const wrap=$('#wrap'),cv=$('#c'),labBox=$('#labels'),msg=$('#msg');
+if(!window.THREE||!THREE.OrbitControls){msg.textContent="La 3D n'a pas pu se charger. Recharge la page.";}
+else{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(36,1,0.1,200);
+const ctl=new THREE.OrbitControls(cam,cv);
+ctl.enableDamping=true;ctl.minDistance=3;ctl.maxDistance=45;ctl.maxPolarAngle=Math.PI*0.6;
+ctl.target.set(1.4,3.1,-1.5);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8478,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(6,12,9);scene.add(sun);
+
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o||{}));
+const ghost=(c,op,o)=>mat(c,Object.assign({transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide},o||{}));
+const M={
+ pvc:mat(0x8b9199),flex:mat(0xc8ccd2,{metalness:.65,roughness:.3}),ring:mat(0xa9aeb5,{metalness:.7,roughness:.3}),
+ water:mat(0x1f6fe0,{roughness:.15}),air:mat(0x16b3a4,{emissive:0x0b6e64,emissiveIntensity:.5}),
+ odor:mat(0x9a8228,{transparent:true,opacity:.7,depthWrite:false}),
+ ceram:mat(0xfbfbfa,{roughness:.25}),wood:mat(0xb48d60),steel:mat(0xc9ced4,{metalness:.75,roughness:.3}),
+ boiler:mat(0xf0f0ee,{roughness:.3}),resin:mat(0xd9dcdf),red:mat(0xd33a28,{emissive:0x6a1a10,emissiveIntensity:.3}),
+ wall:ghost(0xffffff,.08),slab:ghost(0xd6cfc3,.5),earth:ghost(0x8a6a48,.22),glass:ghost(0x9fd3e6,.25),
+ box:ghost(0xe8dcc8,.3),roof:ghost(0xb5583c,.16),trap:ghost(0xb8bec6,.38)
+};
+const lineMat=new THREE.LineBasicMaterial({color:0x9a948a,transparent:true,opacity:.7});
+const G=new THREE.Group();scene.add(G);
+const bad=new THREE.Group(),good=new THREE.Group();G.add(bad,good);
+
+function box(x0,x1,y0,y1,z0,z1,m,par,edges){
+ const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),me=new THREE.Mesh(g,m);
+ me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);(par||G).add(me);
+ if(edges){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),lineMat);e.position.copy(me.position);(par||G).add(e);}
+ return me;}
+const UP=V(0,1,0);
+function seg(a,b,r,m,par){const d=b.clone().sub(a),L=d.length();if(L<1e-4)return;
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,20,1,true),m);
+ c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(UP,d.normalize());(par||G).add(c);}
+function pipe(pts,r,m,par){m=m||M.pvc;
+ for(let i=0;i<pts.length-1;i++)seg(pts[i],pts[i+1],r,m,par);
+ for(const p of pts){const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,16,12),m);s.position.copy(p);(par||G).add(s);}}
+function poly(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));const T=L[L.length-1];
+ return{at(s,o){s=Math.min(Math.max(s,0),1)*T;let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/((L[i]-L[i-1])||1);return o.copy(pts[i-1]).lerp(pts[i],k);}};}
+
+/* ---- bâtiment ---- */
+box(-8.6,8.6,-1.15,-0.05,-3,4.3,M.earth);
+box(-8,8,-0.05,0,-2.5,2.5,M.slab,G,true);
+box(-8,8,2.6,2.64,-2.5,2.5,M.slab,G,true);
+box(-8,8,2.86,2.9,-2.5,2.5,M.slab,G,true);
+box(-8,8,5.4,5.48,-2.5,2.5,M.slab,G,true);
+box(-8,8,0,5.4,-2.56,-2.5,M.wall,G,true);
+box(-8.06,-8,0,5.4,-2.5,2.5,M.wall,G,true);
+box(8,8.06,0,5.4,-2.5,2.5,M.wall,G,true);
+box(-2.03,-1.97,0,2.6,-2.5,2.5,M.wall,G,true);
+box(2.57,2.63,0,2.6,-2.5,2.5,M.wall,G,true);
+box(-1.63,-1.57,2.9,5.4,-2.5,2.5,M.wall,G,true);
+const ang=Math.atan2(1.8,2.5),sl=Math.hypot(1.8,2.5);
+for(const s of[-1]){const g=new THREE.BoxGeometry(16.4,.06,sl),r=new THREE.Mesh(g,M.roof);
+ r.position.set(0,6.3,s*1.25);r.rotation.x=s*ang;G.add(r);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),lineMat);e.position.copy(r.position);e.rotation.copy(r.rotation);G.add(e);}
+
+/* ---- appareils ---- */
+function wc(x,y,z){const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.4,24),M.ceram);b.position.set(0,.2,.04);g.add(b);
+ const bw=new THREE.Mesh(new THREE.CylinderGeometry(.24,.19,.14,28),M.ceram);bw.scale.z=1.3;bw.position.set(0,.45,.1);g.add(bw);
+ const t=new THREE.Mesh(new THREE.BoxGeometry(.46,.42,.18),M.ceram);t.position.set(0,.72,-.22);g.add(t);
+ g.position.set(x,y,z);G.add(g);}
+wc(0,2.9,-1.5);wc(0,0,-1.5);
+
+const trapCurve=new THREE.CatmullRomCurve3([V(0,.16,0),V(0,.05,0),V(.04,-.03,0),V(.11,-.055,0),V(.18,-.03,0),V(.22,.05,0),V(.22,.16,0)]);
+const TS=48,RS=12;
+function trap(x,y,z,sc){const g=new THREE.Group();
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(trapCurve,TS,.036,RS,false),M.trap));
+ const wg=new THREE.TubeGeometry(trapCurve,TS,.028,RS,false);g.add(new THREE.Mesh(wg,M.water));
+ g.position.set(x,y,z);g.scale.setScalar(sc);G.add(g);
+ return{set(L){const a=Math.round(TS*(.5-.37*L)),b=Math.round(TS*(.5+.37*L));wg.setDrawRange(a*RS*6,Math.max(b-a,1)*RS*6);}};}
+const Z=-2.25; // plan des tuyaux contre le mur du fond
+
+// salle de bain étage : douche + coffrage
+box(0.7,2.7,2.9,5.4,-2.5,-1.85,M.box,G,true);
+box(1.0,2.4,2.9,2.97,-1.8,-0.4,M.ceram);
+box(2.4,2.42,2.97,4.9,-1.8,-0.6,M.glass,G,true);
+{const h=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.03,20),M.steel);h.position.set(1.7,4.75,-1.7);G.add(h);}
+const tShower=trap(1.7,2.70,-1.1,.7);
+pipe([V(1.854,2.812,-1.1),V(1.854,2.72,-1.1),V(1.854,2.72,Z)],.03);
+// vasques
+box(3.7,5.7,3.7,3.76,-2.5,-1.75,M.wood);
+const vas=[4.2,5.2].map(x=>{
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.13,28),M.ceram);b.position.set(x,3.825,-2.0);G.add(b);
+ const f=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.2,10),M.steel);f.position.set(x,3.86,-2.32);G.add(f);
+ pipe([V(x,3.76,-2.0),V(x,3.62,-2.0)],.022);
+ pipe([V(x+.22,3.62,-2.0),V(x+.22,3.62,Z),V(x+.22,2.72,Z)],.03);
+ return trap(x,3.46,-2.0,1);});
+// branche SDB dans le plancher, raccord entre les 2 WC
+pipe([V(5.42,2.72,Z),V(0,2.72,Z)],.042);
+// WC étage -> chute
+pipe([V(0,3.08,-1.81),V(0,3.08,Z)],.055);
+
+// RDC
+pipe([V(0,.18,-1.81),V(0,.18,Z)],.055);
+box(.95,1.45,.78,.9,-2.5,-2.08,M.ceram);
+const tLave=trap(1.2,.46,-2.2,1);
+pipe([V(1.2,.78,-2.2),V(1.2,.62,-2.2)],.02);
+pipe([V(1.42,.62,-2.2),V(1.42,.62,Z),V(1.42,.36,Z),V(0,.36,Z)],.026);
+// garage
+box(-6.85,-6.15,.62,.9,-2.35,-1.7,M.resin);
+for(const[x,z]of[[-6.8,-2.3],[-6.2,-2.3],[-6.8,-1.75],[-6.2,-1.75]])box(x-.02,x+.02,0,.62,z-.02,z+.02,M.steel);
+const tGar=trap(-6.5,.36,-2.0,1);
+pipe([V(-6.5,.62,-2.0),V(-6.5,.52,-2.0)],.022);
+pipe([V(-6.28,.52,-2.0),V(-6.28,.52,Z),V(-6.28,-.55,Z)],.03);
+box(-3.75,-3.25,1.3,2.1,-2.5,-2.12,M.boiler);
+box(-3.62,-3.38,1.22,1.3,-2.4,-2.2,M.steel);
+pipe([V(-3.5,1.22,-2.3),V(-3.5,-.55,-2.3)],.014);
+// cuisine
+box(5,7.4,0,.86,-2.5,-1.85,M.box,G,true);
+box(5,7.4,.86,.9,-2.5,-1.85,M.wood);
+box(5.75,6.45,.72,.905,-2.38,-1.95,M.steel);
+const tCui=trap(6,.42,-2.15,1);
+pipe([V(6,.72,-2.15),V(6,.58,-2.15)],.022);
+pipe([V(6.22,.58,-2.15),V(6.22,.58,Z),V(6.22,-.55,Z)],.03);
+// collecteur sous dalle + sortie
+pipe([V(-6.28,-.55,Z),V(6.22,-.55,Z)],.05);
+pipe([V(0,-.55,Z),V(0,-.62,3.9)],.058);
+// chute commune
+pipe([V(0,-.55,Z),V(0,3.35,Z)],.07);
+
+/* ---- ventilation : correcte ---- */
+pipe([V(0,3.35,Z),V(0,6.35,Z)],.07,M.pvc,good);
+{const c=new THREE.Mesh(new THREE.ConeGeometry(.13,.12,24),M.pvc);c.position.set(0,6.5,Z);good.add(c);
+ const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.08,8),M.pvc);s.position.set(0,6.4,Z);good.add(s);}
+
+/* ---- ventilation : actuelle ---- */
+pipe([V(0,3.35,Z),V(1.0,3.35,Z)],.07,M.pvc,bad);
+{const m=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.12,20),M.red);m.rotation.z=Math.PI/2;m.position.set(1.0,3.35,Z);bad.add(m);}
+const flex=new THREE.CatmullRomCurve3([V(1.0,3.35,Z),V(1.2,3.5,Z),V(1.2,4.5,-2.22),V(1.15,5.45,-2.2),V(1.4,5.85,-2.1),V(1.9,5.68,-2.0),V(2.35,5.58,-1.95),V(2.85,5.7,-1.9),V(3.35,6.0,-1.8),V(3.55,6.35,-1.75)]);
+bad.add(new THREE.Mesh(new THREE.TubeGeometry(flex,160,.046,14,false),M.flex));
+let sLow=.5,sPinch=0,yMin=9;
+for(let i=0;i<=300;i++){const s=i/300,p=flex.getPointAt(s);if(s>.45&&s<.9&&p.y<yMin){yMin=p.y;sLow=s;}if(!sPinch&&p.y>5.4)sPinch=s;}
+{const n=120,rg=new THREE.InstancedMesh(new THREE.TorusGeometry(.05,.011,6,18),M.ring,n),d=new THREE.Object3D(),z=V(0,0,1);
+ for(let i=0;i<n;i++){const s=i/(n-1),p=flex.getPointAt(s),t=flex.getTangentAt(s),k=1-.4*Math.exp(-(((s-sPinch)/.025)**2));
+  d.position.copy(p);d.quaternion.setFromUnitVectors(z,t);d.scale.set(k,k,1);d.updateMatrix();rg.setMatrixAt(i,d.matrix);}
+ bad.add(rg);}
+const pLow=flex.getPointAt(sLow);
+{const w=new THREE.Mesh(new THREE.SphereGeometry(.043,18,12),M.water);w.position.copy(pLow).add(V(0,-.008,0));
+ w.scale.set(4.2,.75,1);w.quaternion.setFromUnitVectors(V(1,0,0),flex.getTangentAt(sLow).setY(0).normalize());bad.add(w);}
+{const e=flex.getPointAt(1),c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.05,16),M.pvc);c.position.copy(e).add(V(0,.03,0));bad.add(c);}
+
+/* ---- particules ---- */
+const dummy=new THREE.Object3D(),tmp=V(0,0,0);
+function cloud(n,r,m){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(r,10,8),m,n);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;scene.add(im);hideAll(im);return im;}
+function put(im,i,p,s){dummy.position.copy(p);dummy.scale.setScalar(s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);}
+function hideAll(im){for(let i=0;i<im.count;i++){dummy.scale.setScalar(0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);}im.instanceMatrix.needsUpdate=true;}
+const water=cloud(80,.05,M.water),airG=cloud(40,.034,M.air),airB=cloud(30,.034,M.air);
+const suckN=16,suck=cloud(suckN*3,.03,M.air),odN=14,odor=cloud(odN*3,.07,M.odor);
+const wPath=poly([V(0,3.08,-1.81),V(0,3.08,Z),V(0,-.55,Z),V(0,-.62,3.9)]);
+const gPath=poly([V(0,6.4,Z),V(0,3.3,Z),V(0,1.2,Z)]);
+const sPaths=[
+ poly([V(4.2,3.95,-2.0),V(4.2,3.62,-2.0),V(4.25,3.42,-2.0),V(4.37,3.42,-2.0),V(4.42,3.62,-2.0),V(4.42,3.62,Z),V(4.42,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)]),
+ poly([V(5.2,3.95,-2.0),V(5.2,3.62,-2.0),V(5.25,3.42,-2.0),V(5.37,3.42,-2.0),V(5.42,3.62,-2.0),V(5.42,3.62,Z),V(5.42,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)]),
+ poly([V(1.7,3.15,-1.1),V(1.7,2.8,-1.1),V(1.75,2.67,-1.1),V(1.82,2.67,-1.1),V(1.854,2.8,-1.1),V(1.854,2.72,Z),V(0,2.72,Z),V(0,1.3,Z)])];
+const drains=[V(4.2,3.84,-2.0),V(5.2,3.84,-2.0),V(1.7,3.0,-1.1)];
+
+/* ---- étiquettes ---- */
+const L=[
+ ['Chute PVC Ø100',V(0,1.5,Z)],['WC étage',V(0,3.95,-1.45)],['Douche',V(1.7,3.35,-.7)],['2 vasques',V(4.7,4.15,-2.0)],
+ ['Coffrage douche',V(1.7,5.1,-1.85)],['Raccord douche + vasques',V(1.9,2.72,Z)],
+ ['WC RDC',V(0,1.05,-1.45)],['Lave-mains',V(1.2,1.15,-2.25)],['Évier garage',V(-6.5,1.2,-2.0)],
+ ['Chaudière',V(-3.5,2.4,-2.3)],['Évac condensats',V(-3.5,.5,-2.3)],['Évier cuisine',V(6.1,1.2,-2.1)],['Vers le regard',V(0,-.62,3.7)],
+ ['Rigide',V(.5,3.55,Z),'',m=>m==='bad'],['Gaine souple type VMC',V(1.2,4.6,-2.2),'warn',m=>m==='bad'],
+ ['Ventre plein d\'eau',V(pLow.x,pLow.y+.22,pLow.z),'warn',m=>m==='bad'],['Écrasée',flex.getPointAt(sPinch).add(V(-.5,-.1,0)),'warn',m=>m==='bad'],
+ ['Ventilation rigide Ø100 hors toit',V(0,6.85,Z),'ok',m=>m==='good'],
+ ['Garage',V(-5,.15,1.2),'room'],['Cuisine',V(5.3,.15,1.2),'room'],['WC',V(.3,.15,1.2),'room'],
+ ['Salle de bain + WC',V(3,3.05,1.1),'room'],['Combles',V(-4,5.55,.3),'room'],
+ // dynamiques
+ ['L\'air ne passe pas',V(pLow.x,pLow.y+.55,pLow.z),'warn',(m,t)=>m==='bad'&&t>1&&t<4.6,1],
+ ['Air du toit',V(0,5.1,Z),'ok',(m,t)=>m==='good'&&t>.9&&t<4.4,1],
+ ['Glouglou',V(4.2,4.15,-1.9),'warn',(m,t)=>m==='bad'&&t>1.3&&t<4,1],['Glouglou',V(5.2,4.15,-1.9),'warn',(m,t)=>m==='bad'&&t>1.5&&t<4,1],
+ ['Glouglou',V(1.7,3.4,-1.0),'warn',(m,t)=>m==='bad'&&t>1.2&&t<4,1],
+ ['Odeurs d\'égout',V(3.4,4.7,-1.6),'odor',(m,t)=>m==='bad'&&t>4.6,1],
+ ['Siphons pleins',V(4.7,4.15,-1.9),'ok',(m,t)=>m==='good'&&t>3.2,1]
+].map(([t,p,c,f,dyn])=>{const e=document.createElement('div');e.className='lb '+(c||'');e.textContent=t;labBox.appendChild(e);return{e,p,f,dyn,v:V(0,0,0),on:false};});
+
+/* ---- état & contrôles ---- */
+let mode='bad',t=reduce?7:0,playing=!reduce,showLab=true,once=false,W=1,H=1,first=true;
+const bB=$('#mBad'),bG=$('#mGood'),bP=$('#pause'),bL=$('#lbl'),sB=$('#sBad'),sG=$('#sGood');
+function setMode(m){mode=m;bB.setAttribute('aria-pressed',m==='bad');bG.setAttribute('aria-pressed',m==='good');
+ bad.visible=m==='bad';good.visible=m==='good';sB.hidden=m!=='bad';sG.hidden=m!=='good';
+ if(!reduce){t=0;playing=true;bP.textContent='Pause';}else t=7;}
+bB.addEventListener('click',()=>setMode('bad'));bG.addEventListener('click',()=>setMode('good'));
+$('#flush').addEventListener('click',()=>{t=0;playing=true;once=reduce;bP.textContent='Pause';});
+bP.addEventListener('click',()=>{playing=!playing;bP.textContent=playing?'Pause':'Reprendre';});
+bL.addEventListener('click',()=>{showLab=!showLab;bL.setAttribute('aria-pressed',showLab);});
+setMode('bad');if(reduce){playing=false;bP.textContent='Reprendre';}
+
+/* ---- thème ---- */
+function theme(){const bg=new THREE.Color(getComputedStyle(wrap).backgroundColor);
+ renderer.setClearColor(bg);const dark=bg.r+bg.g+bg.b<1.2;
+ lineMat.color.set(dark?0x59606b:0xa39c90);M.slab.color.set(dark?0x3a3f47:0xd6cfc3);M.wall.color.set(dark?0x8890a0:0xffffff);
+ M.box.color.set(dark?0x6b6250:0xe8dcc8);M.earth.opacity=dark?.32:.22;}
+theme();
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+
+function size(){W=wrap.clientWidth;H=wrap.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;
+ cam.fov=cam.aspect<1?50:36;cam.updateProjectionMatrix();
+ if(first){first=false;const far=cam.aspect<1?1.25:1;cam.position.set(1.4+6*far,3.1+3.2*far,-1.5+12*far);ctl.update();if(W<600){showLab=false;bL.setAttribute('aria-pressed',false);}}}
+const ro=new ResizeObserver(size);ro.observe(wrap);size();
+
+const sm=(a,b,x)=>{x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x);};
+const press=x=>x>.8&&x<4.1?Math.sin(Math.PI*(x-.8)/3.3):0;
+const fill=$('#fill'),gv=$('#gv'),stB=[...sB.children],stG=[...sG.children];
+const traps=[[vas[0],.74],[vas[1],.7],[tShower,.82],[tLave,.25],[tGar,0],[tCui,0]];
+let last=performance.now();msg.hidden=true;
+
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;
+ if(playing){t+=dt;if(t>11.5){if(once||reduce){t=11.5;playing=false;bP.textContent='Reprendre';}else t=0;}}
+ const B=mode==='bad',p=press(t);
+ // eau
+ for(let i=0;i<water.count;i++){const s=(t-.6)/2.3-i*.005;if(s>0&&s<1){put(water,i,wPath.at(s**1.1,tmp),1);}else put(water,i,tmp.set(0,-50,0),0);}
+ water.instanceMatrix.needsUpdate=true;
+ // air par le toit (correct)
+ for(let i=0;i<airG.count;i++){const on=!B&&t>.9&&t<4.4;put(airG,i,gPath.at(((t-.9)*.7+i/airG.count)%1,tmp),on?1:0);}
+ airG.instanceMatrix.needsUpdate=true;
+ // air bloqué au ventre (actuel)
+ for(let i=0;i<airB.count;i++){const on=B&&t>.9&&t<4.6,k=((t-.9)*.45+i/airB.count)%1;
+  put(airB,i,flex.getPointAt(Math.min(Math.max(1-k*(1-sLow-.02),0),1)),on?1:0);}
+ airB.instanceMatrix.needsUpdate=true;
+ // air aspiré par les siphons
+ for(let j=0;j<3;j++)for(let i=0;i<suckN;i++){const on=B&&t>1.1&&t<3.9;put(suck,j*suckN+i,sPaths[j].at(((t-1.1)*.5+i/suckN)%1,tmp),on?1:0);}
+ suck.instanceMatrix.needsUpdate=true;
+ // odeurs
+ for(let j=0;j<3;j++)for(let i=0;i<odN;i++){const on=B&&t>4.4,k=((t-4.4)*.32+i/odN)%1,d=drains[j];
+  tmp.set(d.x+Math.sin(i*1.7+t*.9)*.22*k,d.y+k*1.4,d.z+.25*k+Math.cos(i*2.3+t)*.12*k);put(odor,j*odN+i,tmp,on?(1-k*.6):0);}
+ odor.instanceMatrix.needsUpdate=true;
+ // siphons
+ for(const[tr,a]of traps)tr.set(B?1-a*sm(1.1,3.5,t):1-.05*p);
+ // jauge + étapes
+ const g=B?p:p*.12;fill.style.width=(g*100).toFixed(1)+'%';fill.style.background=B?'var(--bad)':'var(--air)';
+ gv.textContent=g>.6?'forte : les siphons se font aspirer':g>.25?'moyenne':g>.02?'faible, l\'air compense':'nulle';
+ const st=t<.9?0:t<2.6?1:t<4.3?2:3;(B?stB:stG).forEach((li,i)=>li.classList.toggle('on',i===st));
+ ctl.update();renderer.render(scene,cam);
+ // étiquettes
+ for(const l of L){const vis=(showLab||l.dyn)&&(!l.f||l.f(mode,t));
+  if(vis){l.v.copy(l.p).project(cam);if(l.v.z>1){l.e.style.display='none';continue;}
+   l.e.style.display='block';l.e.style.transform=`translate(${((l.v.x+1)/2*W).toFixed(1)}px,${((1-l.v.y)/2*H).toFixed(1)}px) translate(-50%,-100%)`;}
+  else if(l.e.style.display!=='none')l.e.style.display='none';}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
